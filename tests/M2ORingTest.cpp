@@ -33,7 +33,7 @@ TEST(M2ORing, DrainEmptyYieldsNothing) {
 }
 
 TEST(M2ORing, DropsWhenFull) {
-    // Tiny ring: 256 payload bytes; each record frames to 32 bytes -> ~8 fit.
+    // Tiny ring: 256 payload bytes; each record frames to 40 bytes (8 + 32) -> ~6 fit.
     FrRing ring(256);
     std::size_t pushed = 0;
     for (uint64_t i = 0; i < 1000; ++i) {
@@ -46,7 +46,7 @@ TEST(M2ORing, DropsWhenFull) {
 }
 
 TEST(M2ORing, UndersizedCapacityClampsInsteadOfCrashing) {
-    // A payload capacity below kMinPayloadCapacity would make maxMsgLength < 24,
+    // A payload capacity below kMinPayloadCapacity would make maxMsgLength < 32,
     // so tryClaim(1, sizeof(FrRecord)) would throw inside the noexcept push() and
     // std::terminate. FrRing must clamp it up so push() only ever drops, never
     // crashes.

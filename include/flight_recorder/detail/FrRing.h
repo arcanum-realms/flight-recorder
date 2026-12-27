@@ -22,9 +22,11 @@ public:
     // Smallest payload capacity for which the ring's maxMsgLength (= capacity/8)
     // can still hold one FrRecord. Below this, tryClaim(1, sizeof(FrRecord))
     // would throw — and since push() is noexcept that would std::terminate.
-    // Power of two so the M2O capacity check passes: 8 * sizeof(FrRecord) = 192
-    // rounds up to 256.
+    // Power of two so the M2O capacity check passes: 8 * sizeof(FrRecord) = 256,
+    // exactly the limit.
     static constexpr std::size_t kMinPayloadCapacity = 256;
+    static_assert(kMinPayloadCapacity / 8 >= sizeof(FrRecord),
+                  "Regression: a larger FrRecord would make push() terminate the process");
 
     // Requested payload bytes. Any value is accepted: it is floored to
     // kMinPayloadCapacity and rounded UP to a power of two, so the M2O capacity
@@ -40,7 +42,7 @@ public:
     FrRing& operator=(const FrRing&) = delete;
 
     // Producer (owning thread). Returns false if the record was dropped (full).
-    // No allocation, no lock: claim -> memcpy(24B) -> commit.
+    // No allocation, no lock: claim -> memcpy(32B) -> commit.
     bool push(const FrRecord& r) noexcept {
         const aeron::util::index_t off = ring_.tryClaim(kMsgTypeId, sizeof(FrRecord));
         if (off < 0) return false; // INSUFFICIENT_CAPACITY -> drop

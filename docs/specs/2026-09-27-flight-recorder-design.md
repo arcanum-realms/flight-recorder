@@ -58,6 +58,8 @@ inline constexpr SiteMeta kSiteMeta[] = { /* indexed by Site */ };
 `Category` is a small enum (`Produce`, `Replication`, `Read`, `Consensus`, `Storage`, `Egress`, …) used for per-category enable masks and grouping in reports.
 
 ### 2.2 Event record (the thing stored in the ring)
+The record is 32 bytes since the per-event value was added.
+
 Recommended 24-byte POD (finalize during implementation; document the choice):
 
 ```cpp
