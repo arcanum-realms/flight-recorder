@@ -5,7 +5,7 @@
 
 namespace flight_recorder {
 
-// v1 record: 24 bytes, 8-byte aligned. Absolute start+end stamps (not just
+// v1 record: 32 bytes, 8-byte aligned. Absolute start+end stamps (not just
 // duration) so the exporter can place spans on a shared timeline. The 16-byte
 // {start,dur32,...} variant was rejected for v1 (spec §2.2): clarity + timeline
 // win over halving memory; revisit only under measured memory pressure.
